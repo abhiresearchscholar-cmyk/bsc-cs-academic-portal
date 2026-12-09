@@ -1,0 +1,994 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Internet and Web Technology: What Happens When You Press Enter?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@300..700&family=Nunito+Sans:wght@400;600;700&family=JetBrains+Mono:wght@400;700&display=swap">
+<style>
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; background: #0B1428; overflow: hidden; }
+#deck { position: absolute; width: 1920px; height: 1080px; transform-origin: 0 0; }
+#deck > section { position: absolute; inset: 0; width: 1920px; height: 1080px; margin: 0;
+  visibility: hidden; opacity: 0; transition: opacity .45s ease, visibility 0s linear .45s; }
+#deck > section.active { visibility: visible; opacity: 1; transition: opacity .45s ease; }
+#deck > section:not(.active) * { animation: none !important; }
+#deck > section > aside { display: none; }
+/* ---------- deck styles ---------- */
+section {
+  padding: 128px;
+  background: #FBF8F1;
+  color: #14213D;
+  font-family: 'Nunito Sans', Arial, sans-serif;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+section h1, section h2, section h3 {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  margin: 0;
+  color: #14213D;
+}
+section h1 { font-size: 112px; line-height: 1.05; font-weight: 700; }
+section h2 { font-size: 72px; line-height: 1.1; font-weight: 700; }
+section h3 { font-size: 36px; line-height: 1.2; font-weight: 700; }
+section p { font-size: 28px; line-height: 1.4; margin: 0; color: #4A5568; }
+section li { font-size: 28px; line-height: 1.4; color: #4A5568; }
+
+.eyebrow {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: #1F6F66; margin-bottom: 24px;
+}
+section p.lead { font-size: 36px; color: #4A5568; margin-top: 32px; max-width: 1400px; }
+section p.prompt {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 48px; font-weight: 600; line-height: 1.25;
+  color: #14213D; margin-top: 48px; max-width: 1500px;
+}
+section p.pill {
+  align-self: flex-start;
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px; font-weight: 700;
+  background: #14213D; color: #F2A541;
+  padding: 14px 32px; border-radius: 999px; margin-top: 48px;
+}
+
+/* Dark divider slides */
+section.dark { background: #14213D; }
+section.dark h1, section.dark h2, section.dark h3 { color: #FBF8F1; }
+section.dark p { color: #C9D3E3; }
+section.dark .eyebrow { color: #F2A541; }
+section.dark p.lead { color: #C9D3E3; }
+
+/* Discussion slides */
+section.discuss { background: #F2A541; }
+section.discuss h2, section.discuss h3 { color: #14213D; }
+section.discuss p { color: #14213D; }
+section.discuss .eyebrow { color: #14213D; }
+section.discuss p.prompt { color: #14213D; }
+
+/* Cards */
+.cards { display: flex; gap: 32px; margin-top: 64px; align-items: stretch; }
+.card {
+  flex: 1; background: #EFE8DA; border-radius: 20px; padding: 40px;
+  display: flex; flex-direction: column; gap: 16px;
+  animation: rise 0.5s ease-out both;
+}
+.cards .card:nth-child(2) { animation-delay: 0.15s; }
+.cards .card:nth-child(3) { animation-delay: 0.3s; }
+.cards .card:nth-child(4) { animation-delay: 0.45s; }
+.cards .card:nth-child(5) { animation-delay: 0.6s; }
+.card p.tag {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 24px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #1F6F66;
+}
+section.dark .card { background: #22335A; }
+section.dark .card p.tag { color: #F2A541; }
+section.discuss .card { background: #F8D59A; }
+section.discuss .card p.tag { color: #14213D; }
+
+section p.big {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 112px; font-weight: 700; line-height: 1; color: #14213D;
+}
+
+/* Chips */
+.chips { display: flex; flex-wrap: wrap; gap: 24px; margin-top: 56px; }
+section p.chip {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 36px; font-weight: 700;
+  padding: 18px 36px; border-radius: 999px;
+  background: #14213D; color: #FBF8F1;
+  animation: fadein 0.4s ease-out both;
+}
+section.discuss p.chip { background: #14213D; color: #FBF8F1; }
+
+/* Tables */
+.tbl { width: 100%; border-collapse: collapse; margin-top: 48px; }
+.tbl th {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 32px; font-weight: 700; text-align: left;
+  padding: 20px 24px; color: #FBF8F1; background: #14213D;
+}
+.tbl td {
+  font-size: 28px; padding: 20px 24px; color: #14213D;
+  border-bottom: 2px solid #E2DCCF; vertical-align: top;
+}
+
+/* Footer source line */
+section.hasfoot { padding: 128px 128px 160px; }
+section p.source {
+  position: absolute; left: 128px; bottom: 64px; width: 1664px;
+  font-size: 24px; color: #5F6672;
+}
+section.dark p.source { color: #A9B6CC; }
+
+.spacer { flex: 1; }
+
+/* Five-across era cards */
+.cards.tight { gap: 24px; }
+.cards.tight .card { padding: 32px; }
+.cards.tight .card p { font-size: 24px; }
+.cards.tight .card h3 { font-size: 34px; }
+
+.cards .card p.big { font-size: 88px; }
+
+/* Three-column grid of cards */
+.grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 32px; margin-top: 48px; }
+.grid3 .card:nth-child(2) { animation-delay: 0.1s; }
+.grid3 .card:nth-child(3) { animation-delay: 0.2s; }
+.grid3 .card:nth-child(4) { animation-delay: 0.3s; }
+.grid3 .card:nth-child(5) { animation-delay: 0.4s; }
+.grid3 .card:nth-child(6) { animation-delay: 0.5s; }
+
+/* Lists inside cards */
+.card ul { margin: 0; padding-left: 36px; }
+.card li { font-size: 28px; line-height: 1.45; color: #14213D; margin-bottom: 8px; }
+
+/* Compact explanation tables */
+.tbl.compact td { font-size: 26px; padding: 16px 20px; }
+.tbl.compact th { font-size: 28px; padding: 16px 20px; }
+.tbl.compact th:nth-child(1) { width: 26%; }
+.tbl.compact th:nth-child(2) { width: 42%; }
+.tbl td.term { font-family: 'Space Grotesk', Arial, sans-serif; font-weight: 700; color: #1F6F66; }
+
+/* Story scenes */
+.scene { display: flex; gap: 64px; align-items: center; flex: 1; }
+.scene svg { flex: none; }
+.scene-text { flex: 1; display: flex; flex-direction: column; gap: 28px; }
+section p.time {
+  font-family: 'Space Grotesk', Arial, sans-serif;
+  font-size: 28px; font-weight: 700; letter-spacing: 0.06em;
+  text-transform: uppercase; color: #1F6F66;
+}
+section p.story { font-size: 32px; line-height: 1.45; color: #14213D; }
+.think { background: #F2A541; border-radius: 20px; padding: 28px 32px; animation: rise 0.5s ease-out 0.6s both; }
+section .think p { color: #14213D; font-size: 28px; font-weight: 700; }
+.pop { animation: fadein 0.4s ease-out both; }
+
+/* Staircase of AI levels */
+.stairs { display: flex; gap: 32px; margin-top: 48px; align-items: flex-start; }
+.stairs .card:nth-child(1) { margin-top: 160px; }
+.stairs .card:nth-child(2) { margin-top: 80px; animation-delay: 0.2s; }
+.stairs .card:nth-child(3) { animation-delay: 0.4s; background: #14213D; }
+.stairs .card:nth-child(3) h3 { color: #FBF8F1; }
+.stairs .card:nth-child(3) p { color: #C9D3E3; }
+.stairs .card:nth-child(3) p.tag { color: #F2A541; }
+section p.status { font-weight: 700; color: #14213D; }
+.stairs .card:nth-child(3) p.status { color: #F2A541; }
+
+/* Pattern words */
+section h3.word { font-size: 48px; color: #1F6F66; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(24px); } }
+@keyframes fadein { from { opacity: 0; } }
+
+/* Four-column comparison tables */
+.tbl.compact.four th:nth-child(1) { width: 16%; }
+.tbl.compact.four th:nth-child(2) { width: 28%; }
+.tbl.compact.four th:nth-child(3) { width: 28%; }
+
+/* Compact side cards */
+.mini .card { padding: 24px 32px; gap: 12px; }
+
+/* Code and URLs */
+.mono { font-family: 'JetBrains Mono', 'Courier New', monospace; }
+section p.code {
+  font-family: 'JetBrains Mono', 'Courier New', monospace;
+  font-size: 28px; line-height: 1.5; color: #FBF8F1;
+  background: #14213D; border-radius: 16px; padding: 24px 32px;
+}
+
+/* Course footer on every slide */
+section p.footer {
+  position: absolute; left: 128px; bottom: 18px; width: 1664px; margin: 0;
+  font-size: 24px; line-height: 1.3; color: #5F6672;
+}
+section.dark p.footer { color: #A9B6CC; }
+section.discuss p.footer { color: #14213D; }
+
+/* Keep timing labels readable on amber slides */
+section.discuss p.pill { color: #F2A541; }
+
+/* ---------- controls ---------- */
+#bar { position: fixed; left: 0; right: 0; top: 0; display: flex; align-items: center; gap: 12px;
+  padding: 8px 14px; font: 600 14px/1 'Nunito Sans', Arial, sans-serif; color: #C9D3E3;
+  background: linear-gradient(rgba(11,20,40,.85), transparent); opacity: 0; transition: opacity .3s; }
+body:hover #bar, #bar:focus-within { opacity: 1; }
+#bar button { font: inherit; color: #14213D; background: #F2A541; border: 0; border-radius: 999px; padding: 8px 14px; cursor: pointer; }
+#bar .grow { flex: 1; }
+#progress { position: fixed; left: 0; bottom: 0; height: 4px; background: #F2A541; transition: width .3s; }
+  background: #FBF8F1; color: #14213D; border-left: 6px solid #1F6F66; border-radius: 12px; padding: 16px 20px;
+  font: 16px/1.5 'Nunito Sans', Arial, sans-serif; white-space: pre-wrap; box-shadow: 0 10px 30px rgba(0,0,0,.4); display: none; }
+
+</style>
+</head>
+<body>
+<div id="progress"></div>
+<div id="deck">
+<section id="cover" class="dark">
+<p class="eyebrow">Internet and Web Technology · Section I</p>
+<div class="spacer"></div>
+<h1>What Happens When You Press Enter?</h1>
+<p class="lead">The Internet, the World Wide Web, protocols, web pages, and how browsers, servers and DNS work together</p>
+<div class="spacer"></div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="story-title" class="dark">
+<p class="eyebrow">Let’s begin with a story</p>
+<div class="spacer"></div>
+<h1>Result Day</h1>
+<p class="lead">One student, one website, and the two seconds that use almost everything in this syllabus</p>
+<div class="spacer"></div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="scene-1" data-transition="fade">
+<p class="eyebrow">Scene 1 of 3</p>
+<div class="scene">
+<svg aria-label="Illustration: a phone shows the address bar with hpuniv.ac.in and a loading circle. A clock reads 10:00 AM. Around the phone, many small phones represent thousands of other students opening the same site." width="760" height="700" viewBox="0 0 760 700">
+<rect width="760" height="700" rx="32" fill="#14213D"/>
+<g fill="#2A3B63">
+<rect x="40" y="60" width="70" height="120" rx="12"/><rect x="130" y="40" width="70" height="120" rx="12"/><rect x="560" y="50" width="70" height="120" rx="12"/><rect x="650" y="90" width="70" height="120" rx="12"/>
+<rect x="30" y="480" width="70" height="120" rx="12"/><rect x="120" y="540" width="70" height="120" rx="12"/><rect x="580" y="520" width="70" height="120" rx="12"/><rect x="660" y="450" width="70" height="120" rx="12"/>
+<rect x="40" y="260" width="70" height="120" rx="12"/><rect x="660" y="280" width="70" height="120" rx="12"/>
+</g>
+<text x="380" y="58" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#A9B6CC">thousands of students, same moment</text>
+<rect x="230" y="90" width="300" height="580" rx="40" fill="#0B1428" stroke="#F2A541" stroke-width="5"/>
+<rect x="246" y="128" width="268" height="510" rx="20" fill="#FBF8F1"/>
+<rect x="260" y="146" width="240" height="52" rx="26" fill="#EFE8DA"/>
+<text x="380" y="180" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="24" font-weight="700" fill="#14213D">hpuniv.ac.in</text>
+<g class="pop" style="animation-delay:0.3s">
+<circle cx="380" cy="360" r="60" fill="none" stroke="#E2DCCF" stroke-width="14"/>
+<path d="M 380 300 A 60 60 0 0 1 440 360" fill="none" stroke="#1F6F66" stroke-width="14" stroke-linecap="round"/>
+<text x="380" y="470" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#14213D">Loading…</text>
+<text x="380" y="510" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">Results 2026</text>
+</g>
+<g class="pop" style="animation-delay:0.6s">
+<circle cx="640" cy="640" r="0" fill="none"/>
+<rect x="540" y="230" width="190" height="80" rx="18" fill="#F2A541"/>
+<text x="635" y="282" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="36" font-weight="700" fill="#14213D">10:00 AM</text>
+</g>
+</svg>
+<div class="scene-text">
+<p class="time">Result day · 10:00 AM</p>
+<h2>Press Enter and wait</h2>
+<p class="story">Rohan, in his hostel room in Shimla, types <b class="mono">hpuniv.ac.in</b> in his phone browser and presses Enter. At the same moment, thousands of other students do exactly the same thing.</p>
+<div class="think"><p>How does a phone in Shimla find one computer somewhere in the world, by name, in seconds?</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="scene-2" data-transition="fade">
+<p class="eyebrow">Scene 2 of 3 · behind the scenes</p>
+<div class="scene">
+<svg aria-label="Diagram of the journey: 1, the phone asks a DNS server what is the address of hpuniv.ac.in; 2, DNS replies with an IP address; 3, the phone sends an HTTPS request through the internet to the university web server; 4, the server sends back the result page, which the browser displays." width="760" height="700" viewBox="0 0 760 700">
+<rect width="760" height="700" rx="32" fill="#EFE8DA"/>
+<g class="pop" style="animation-delay:0s">
+<rect x="40" y="290" width="150" height="120" rx="20" fill="#14213D"/>
+<text x="115" y="345" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#FBF8F1">Rohan’s</text><text x="115" y="378" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#FBF8F1">phone</text>
+</g>
+<g class="pop" style="animation-delay:0.2s">
+<rect x="290" y="50" width="200" height="120" rx="20" fill="#1F6F66"/>
+<text x="390" y="104" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#FBF8F1">DNS server</text>
+<text x="390" y="140" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#D6ECE8">the phonebook</text>
+<path d="M 150 285 L 285 160" stroke="#1F6F66" stroke-width="5"/><path d="M 272 157 L 292 152 L 286 172 Z" fill="#1F6F66"/>
+<text x="120" y="215" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">1</text>
+<text x="20" y="250" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#14213D">“Address of</text><text x="20" y="278" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#14213D">hpuniv.ac.in?”</text>
+</g>
+<g class="pop" style="animation-delay:0.4s">
+<path d="M 330 175 L 205 290" stroke="#F2A541" stroke-width="5" stroke-dasharray="10 6"/><path d="M 212 278 L 198 296 L 220 292 Z" fill="#F2A541"/>
+<text x="300" y="240" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">2</text>
+<text x="330" y="245" font-family="JetBrains Mono, Courier New, monospace" font-size="24" font-weight="700" fill="#B7791F">“IP: 203.0.113.25”</text>
+</g>
+<g class="pop" style="animation-delay:0.6s">
+<rect x="540" y="270" width="190" height="160" rx="20" fill="#14213D"/>
+<g fill="#F2A541"><rect x="570" y="300" width="130" height="18" rx="6"/><rect x="570" y="330" width="130" height="18" rx="6"/><rect x="570" y="360" width="130" height="18" rx="6"/></g>
+<text x="635" y="414" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="24" font-weight="700" fill="#FBF8F1">Web server</text>
+<path d="M 195 330 L 530 330" stroke="#1F6F66" stroke-width="5"/><path d="M 524 318 L 540 330 L 524 342 Z" fill="#1F6F66"/>
+<text x="250" y="318" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">3</text>
+<text x="280" y="318" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#14213D">HTTPS: GET /results</text>
+</g>
+<g class="pop" style="animation-delay:0.8s">
+<path d="M 540 390 L 205 390" stroke="#B7791F" stroke-width="5"/><path d="M 211 378 L 195 390 L 211 402 Z" fill="#B7791F"/>
+<text x="250" y="430" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">4</text>
+<text x="280" y="430" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#14213D">Response: page</text>
+</g>
+<g class="pop" style="animation-delay:1s">
+<rect x="150" y="510" width="460" height="130" rx="20" fill="#FBF8F1" stroke="#1F6F66" stroke-width="4"/>
+<text x="380" y="565" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">All of this in about</text>
+<text x="380" y="612" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="40" font-weight="700" fill="#1F6F66">2 seconds</text>
+</g>
+</svg>
+<div class="scene-text">
+<p class="time">The 2 seconds after Enter</p>
+<h2>A hidden journey</h2>
+<p class="story">The phone first asks a <b>DNS server</b> for the website’s number (IP address). Then the <b>browser</b> sends a secure <b>HTTPS</b> request to the university’s <b>web server</b>, which sends the result page back.</p>
+<div class="think"><p>Every bold word here is in your syllabus. By the end of today, you’ll explain each one.</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="scene-3" data-transition="fade">
+<p class="eyebrow">Scene 3 of 3</p>
+<div class="scene">
+<svg aria-label="Illustration: a phone shows the result page with a padlock and the word PASS. Below it, three notifications: a downloaded marksheet PDF, a WhatsApp message sent to Mummy, and a new email from the university." width="760" height="700" viewBox="0 0 760 700">
+<rect width="760" height="700" rx="32" fill="#EFE8DA"/>
+<rect x="60" y="30" width="330" height="640" rx="40" fill="#14213D"/>
+<rect x="76" y="70" width="298" height="560" rx="20" fill="#FBF8F1"/>
+<rect x="90" y="86" width="270" height="48" rx="24" fill="#EFE8DA"/>
+<rect x="108" y="104" width="16" height="14" rx="3" fill="#1F6F66"/><path d="M 111 104 L 111 98 A 5 5 0 0 1 121 98 L 121 104" fill="none" stroke="#1F6F66" stroke-width="3"/>
+<text x="135" y="118" font-family="JetBrains Mono, Courier New, monospace" font-size="24" fill="#14213D">hpuniv.ac.in</text>
+<text x="225" y="196" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#14213D">Result 2026</text>
+<g fill="#C9C2B3"><rect x="110" y="224" width="230" height="14" rx="7"/><rect x="110" y="252" width="190" height="14" rx="7"/><rect x="110" y="280" width="210" height="14" rx="7"/></g>
+<g class="pop" style="animation-delay:0.2s">
+<rect x="120" y="330" width="210" height="90" rx="18" fill="#1F6F66"/>
+<text x="225" y="390" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="44" font-weight="700" fill="#FBF8F1">PASS</text>
+</g>
+<g fill="#C9C2B3"><rect x="110" y="450" width="230" height="14" rx="7"/><rect x="110" y="478" width="170" height="14" rx="7"/></g>
+<g class="pop" style="animation-delay:0.5s">
+<rect x="420" y="120" width="310" height="120" rx="20" fill="#FFFFFF"/>
+<rect x="440" y="140" width="60" height="78" rx="8" fill="#B23A48"/><text x="470" y="188" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="24" font-weight="700" fill="#FBF8F1">PDF</text>
+<text x="515" y="172" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">Marksheet</text>
+<text x="515" y="204" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">downloaded</text>
+</g>
+<g class="pop" style="animation-delay:0.7s">
+<rect x="420" y="270" width="310" height="120" rx="20" fill="#FFFFFF"/>
+<circle cx="470" cy="330" r="30" fill="#2A9D8F"/><text x="470" y="340" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#FBF8F1">M</text>
+<text x="515" y="322" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">To Mummy</text>
+<text x="515" y="354" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">“Pass ho gaya!”</text>
+</g>
+<g class="pop" style="animation-delay:0.9s">
+<rect x="420" y="420" width="310" height="120" rx="20" fill="#FFFFFF"/>
+<rect x="442" y="452" width="56" height="40" rx="6" fill="#F2A541"/><path d="M 442 456 L 470 476 L 498 456" fill="none" stroke="#14213D" stroke-width="3"/>
+<text x="515" y="472" font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D">New email</text>
+<text x="515" y="504" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">from University</text>
+</g>
+</svg>
+<div class="scene-text">
+<p class="time">10:02 AM · Pass!</p>
+<h2>Two minutes, many technologies</h2>
+<p class="story">Rohan sees the <b>padlock</b> and his result. He <b>downloads</b> his marksheet PDF, <b>WhatsApps</b> his mother, and an <b>email</b> arrives from the university. Each of these used a different set of rules, called <b>protocols</b>.</p>
+<div class="think"><p>Was WhatsApp part of the World Wide Web? Or something else?</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="my-day" class="discuss">
+<p class="eyebrow">Think · Pair · Share</p>
+<h2>List 5 things you did online today.</h2>
+<p class="prompt">For each one, decide: did it use the World Wide Web (a website in a browser), or just the Internet?</p>
+<p class="pill">Pairs · 3 minutes</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="sec-internet" class="dark">
+<p class="eyebrow">Part 1</p>
+<div class="spacer"></div>
+<h1>The Internet</h1>
+<p class="lead">What it is, where it came from, what we use it for, and how it differs from the Web and an intranet</p>
+<div class="spacer"></div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="what-is-internet">
+<p class="eyebrow">Definition</p>
+<h2>What is the Internet?</h2>
+<div style="display:flex; gap:56px; align-items:center; margin-top:24px;">
+<svg aria-label="Diagram: several separate networks, a home Wi-Fi network, a college LAN, a mobile network and a bank network, each connected through internet service providers to a central internet backbone, forming a network of networks." width="860" height="620" viewBox="0 0 860 620" style="flex:none">
+<g class="pop" style="animation-delay:0.3s">
+<ellipse cx="430" cy="310" rx="170" ry="110" fill="#14213D"/>
+<text x="430" y="300" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="32" font-weight="700" fill="#F2A541">Internet</text>
+<text x="430" y="338" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="26" fill="#FBF8F1">backbone + ISPs</text>
+</g>
+<g stroke="#1F6F66" stroke-width="6"><line x1="200" y1="130" x2="320" y2="230"/><line x1="660" y1="130" x2="540" y2="230"/><line x1="200" y1="490" x2="320" y2="390"/><line x1="660" y1="490" x2="540" y2="390"/></g>
+<g font-family="Space Grotesk, Arial, sans-serif" font-size="26" font-weight="700" fill="#14213D" text-anchor="middle">
+<g class="pop" style="animation-delay:0s"><rect x="20" y="30" width="260" height="130" rx="22" fill="#D6ECE8"/><text x="150" y="85">Home Wi-Fi</text><text x="150" y="122" font-family="Nunito Sans, Arial, sans-serif" font-weight="400" font-size="24" fill="#4A5568">phone, laptop, TV</text></g>
+<g class="pop" style="animation-delay:0.1s"><rect x="580" y="30" width="260" height="130" rx="22" fill="#D6ECE8"/><text x="710" y="85">College LAN</text><text x="710" y="122" font-family="Nunito Sans, Arial, sans-serif" font-weight="400" font-size="24" fill="#4A5568">lab computers</text></g>
+<g class="pop" style="animation-delay:0.2s"><rect x="20" y="460" width="260" height="130" rx="22" fill="#D6ECE8"/><text x="150" y="515">Mobile network</text><text x="150" y="552" font-family="Nunito Sans, Arial, sans-serif" font-weight="400" font-size="24" fill="#4A5568">4G / 5G phones</text></g>
+<g class="pop" style="animation-delay:0.2s"><rect x="580" y="460" width="260" height="130" rx="22" fill="#D6ECE8"/><text x="710" y="515">Bank network</text><text x="710" y="552" font-family="Nunito Sans, Arial, sans-serif" font-weight="400" font-size="24" fill="#4A5568">ATMs, servers</text></g>
+</g>
+</svg>
+<div class="mini" style="flex:1; display:flex; flex-direction:column; gap:20px;">
+<p class="story">A <b>global network of networks</b>, connecting billions of devices using common rules called <b>TCP/IP</b>.</p>
+<div class="card"><p class="tag">No single owner</p><p>Run by thousands of companies and ISPs</p></div>
+<div class="card"><p class="tag">Packets</p><p>Data travels in small packets, joined again</p></div>
+<div class="card"><p class="tag">ISP · Internet Service Provider</p><p>Jio, Airtel, BSNL connect you to it</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="internet-history">
+<p class="eyebrow">Evolution</p>
+<h2>From a research project to 5G</h2>
+<svg aria-label="Timeline: 1969 ARPANET, first network message; 1983 TCP/IP adopted; 1989 World Wide Web proposed by Tim Berners-Lee; 1991 first website; 1995 public internet in India through VSNL; 2007 smartphones; 2016 Jio cheap mobile data; 2022 5G launched in India." width="1664" height="420" viewBox="0 0 1664 420" style="margin-top:64px">
+<line x1="40" y1="100" x2="1624" y2="100" stroke="#1F6F66" stroke-width="8"/>
+<g font-family="Space Grotesk, Arial, sans-serif" text-anchor="middle">
+<g class="pop" style="animation-delay:0s"><circle cx="120" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="120" y="56" font-size="34" font-weight="700" fill="#14213D">1969</text><text x="120" y="164" font-size="26" font-weight="700" fill="#14213D">ARPANET</text><text x="120" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">first network</text><text x="120" y="230" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">message (USA)</text></g>
+<g class="pop" style="animation-delay:0.1s"><circle cx="330" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="330" y="56" font-size="34" font-weight="700" fill="#14213D">1983</text><text x="330" y="164" font-size="26" font-weight="700" fill="#14213D">TCP/IP</text><text x="330" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">common rules:</text><text x="330" y="230" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">modern internet</text></g>
+<g class="pop" style="animation-delay:0.2s"><circle cx="540" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="540" y="56" font-size="34" font-weight="700" fill="#14213D">1989</text><text x="540" y="164" font-size="26" font-weight="700" fill="#14213D">WWW idea</text><text x="540" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">Tim Berners-Lee</text><text x="540" y="230" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">at CERN</text></g>
+<g class="pop" style="animation-delay:0.3s"><circle cx="750" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="750" y="56" font-size="34" font-weight="700" fill="#14213D">1991</text><text x="750" y="164" font-size="26" font-weight="700" fill="#14213D">First website</text><text x="750" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">info.cern.ch</text></g>
+<g class="pop" style="animation-delay:0.4s"><circle cx="960" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="960" y="56" font-size="34" font-weight="700" fill="#14213D">1995</text><text x="960" y="164" font-size="26" font-weight="700" fill="#14213D">India online</text><text x="960" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">VSNL, 15 August</text></g>
+<g class="pop" style="animation-delay:0.5s"><circle cx="1170" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="1170" y="56" font-size="34" font-weight="700" fill="#14213D">2007</text><text x="1170" y="164" font-size="26" font-weight="700" fill="#14213D">Smartphones</text><text x="1170" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">internet in</text><text x="1170" y="230" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">your pocket</text></g>
+<g class="pop" style="animation-delay:0.6s"><circle cx="1380" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="1380" y="56" font-size="34" font-weight="700" fill="#14213D">2016</text><text x="1380" y="164" font-size="26" font-weight="700" fill="#14213D">Jio</text><text x="1380" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">cheap mobile</text><text x="1380" y="230" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">data in India</text></g>
+<g class="pop" style="animation-delay:0.7s"><circle cx="1570" cy="100" r="20" fill="#F2A541" stroke="#14213D" stroke-width="4"/><text x="1570" y="56" font-size="34" font-weight="700" fill="#14213D">2022</text><text x="1570" y="164" font-size="26" font-weight="700" fill="#14213D">5G</text><text x="1570" y="200" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">launched</text><text x="1570" y="230" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">in India</text></g>
+</g>
+<rect x="40" y="300" width="1584" height="100" rx="20" fill="#EFE8DA"/>
+<text x="832" y="362" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">The Internet (1969) came first. The Web (1989–91) was built on top of it.</text>
+</svg>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="applications">
+<p class="eyebrow">Applications of the Internet</p>
+<h2>What do we use the Internet for?</h2>
+<div class="grid3" style="grid-template-columns: repeat(4, 1fr);">
+<div class="card"><h3>Communication</h3><p>Email, WhatsApp, video calls</p></div>
+<div class="card"><h3>Information</h3><p>Search engines, Wikipedia, news</p></div>
+<div class="card"><h3>E-commerce</h3><p>Amazon, Flipkart, Meesho</p></div>
+<div class="card"><h3>E-banking</h3><p>UPI, net banking, online bills</p></div>
+<div class="card"><h3>E-learning</h3><p>SWAYAM, YouTube, online classes</p></div>
+<div class="card"><h3>E-governance</h3><p>DigiLocker, results, online forms</p></div>
+<div class="card"><h3>Entertainment</h3><p>Streaming, gaming, social media</p></div>
+<div class="card"><h3>Cloud and work</h3><p>Google Drive, remote work, IoT</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="internet-vs-www">
+<p class="eyebrow">Exam favourite</p>
+<h2>Internet vs World Wide Web</h2>
+<div style="display:flex; gap:56px; align-items:flex-start; margin-top:32px;">
+<div style="flex:1;">
+<table class="tbl compact" style="margin-top:0">
+<tr><th>Basis</th><th>Internet</th><th>World Wide Web</th></tr>
+<tr><td class="term">What it is</td><td>Global network of networks (hardware + connections)</td><td>A collection of linked web pages and websites</td></tr>
+<tr><td class="term">Born</td><td>1969 (ARPANET)</td><td>1989–91 (Tim Berners-Lee)</td></tr>
+<tr><td class="term">Works using</td><td>TCP/IP</td><td>HTTP/HTTPS, HTML, URLs</td></tr>
+<tr><td class="term">Relationship</td><td>The base</td><td>One service running on the Internet</td></tr>
+<tr><td class="term">Examples</td><td>WhatsApp, email, UPI, online games</td><td>hpuniv.ac.in, Wikipedia, YouTube.com</td></tr>
+</table>
+</div>
+<div class="mini" style="width:520px; display:flex; flex-direction:column; gap:20px;">
+<div class="card" style="background:#14213D"><p class="tag" style="color:#F2A541">Analogy</p><h3 style="color:#FBF8F1">Internet = roads</h3><p style="color:#C9D3E3">The network that connects every place.</p></div>
+<div class="card"><p class="tag">Analogy</p><h3>Web = shops on the roads</h3><p>One of many things that use the roads. Email and WhatsApp are other vehicles.</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="www-evolution">
+<p class="eyebrow">Evolution of the World Wide Web</p>
+<h2>Web 1.0 → Web 2.0 → Web 3.0</h2>
+<div class="cards">
+<div class="card"><p class="tag">Web 1.0 · 1990s</p><h3>The read-only web</h3><p>Static pages made by a few people. Users could only read.</p><p><b>Example:</b> early college and company websites</p></div>
+<div class="card"><p class="tag">Web 2.0 · mid-2000s onwards</p><h3>The read-write, social web</h3><p>Users create content: post, comment, share. Pages are dynamic and interactive.</p><p><b>Example:</b> YouTube, Facebook, Wikipedia, Instagram</p></div>
+<div class="card"><p class="tag">Web 3.0 · emerging</p><h3>The intelligent, decentralised web</h3><p>Ideas include the semantic web (machines understand meaning), AI, and blockchain-based ownership.</p><p><b>Example:</b> still taking shape</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="intranet">
+<p class="eyebrow">Internet vs Intranet (and Extranet)</p>
+<h2>Who is allowed in?</h2>
+<p class="lead">An <b>intranet</b> is a private network that uses Internet technology, but only members of one organisation can use it.</p>
+<table class="tbl compact four">
+<tr><th>Basis</th><th>Internet</th><th>Intranet</th><th>Extranet</th></tr>
+<tr><td class="term">Access</td><td>Anyone in the world</td><td>Only members of one organisation</td><td>Members + selected outsiders</td></tr>
+<tr><td class="term">Owner</td><td>No single owner</td><td>The organisation</td><td>The organisation</td></tr>
+<tr><td class="term">Security</td><td>Low: public</td><td>High: login, firewall</td><td>High, with controlled access</td></tr>
+<tr><td class="term">Example</td><td>Google, YouTube</td><td>College ERP, library portal</td><td>Portal for affiliated colleges</td></tr>
+</table>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="sec-protocols" class="dark">
+<p class="eyebrow">Part 2</p>
+<div class="spacer"></div>
+<h1>Internet protocols</h1>
+<p class="lead">HTTP · HTTPS · FTP · SMTP · IMAP · POP3: the rules that make Rohan’s result day work</p>
+<div class="spacer"></div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="what-is-protocol">
+<p class="eyebrow">Definition</p>
+<h2>What is a protocol?</h2>
+<div style="display:flex; gap:64px; align-items:center; margin-top:24px;">
+<svg aria-label="The TCP/IP model drawn as four stacked layers. Top: Application layer with HTTP, HTTPS, FTP, SMTP, IMAP, POP3 and DNS. Then Transport layer with TCP and UDP. Then Internet layer with IP. Bottom: Network access layer with Wi-Fi, Ethernet and 4G or 5G." width="820" height="600" viewBox="0 0 820 600" style="flex:none">
+<g class="pop" style="animation-delay:0s"><rect x="0" y="0" width="820" height="170" rx="20" fill="#F2A541"/><text x="30" y="56" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">4 · Application layer</text><text x="30" y="108" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">HTTP  HTTPS  FTP  SMTP</text><text x="30" y="146" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">IMAP  POP3  DNS</text></g>
+<g class="pop" style="animation-delay:0.15s"><rect x="0" y="190" width="820" height="120" rx="20" fill="#D6ECE8"/><text x="30" y="242" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">3 · Transport layer</text><text x="30" y="288" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#1F6F66">TCP  UDP</text></g>
+<g class="pop" style="animation-delay:0.3s"><rect x="0" y="330" width="820" height="120" rx="20" fill="#9ED3CB"/><text x="30" y="382" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">2 · Internet layer</text><text x="30" y="428" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">IP (addresses, routing)</text></g>
+<g class="pop" style="animation-delay:0.45s"><rect x="0" y="470" width="820" height="120" rx="20" fill="#14213D"/><text x="30" y="522" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#FBF8F1">1 · Network access layer</text><text x="30" y="568" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#F2A541">Wi-Fi  Ethernet  4G/5G</text></g>
+</svg>
+<div style="flex:1; display:flex; flex-direction:column; gap:28px;">
+<p class="story">A <b>protocol</b> is a set of rules that computers follow to communicate: how to start, what format to use, and how to end.</p>
+<div class="card"><p class="tag">Analogy</p><h3>Like the format of a formal letter</h3><p>Address, date, subject, greeting, body, sign-off: a format everyone follows.</p></div>
+<div class="think"><p>Our syllabus protocols live in the Application layer.</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="http">
+<p class="eyebrow">Protocol 1</p>
+<h2>HTTP: HyperText Transfer Protocol</h2>
+<svg aria-label="Request and response diagram. The browser, the client, sends a request: GET /results HTTP/1.1, Host: hpuniv.ac.in. The web server sends back a response: HTTP/1.1 200 OK, followed by the HTML page." width="1664" height="270" viewBox="0 0 1664 270" style="margin-top:24px">
+<rect x="0" y="40" width="260" height="190" rx="22" fill="#14213D"/>
+<text x="130" y="128" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="32" font-weight="700" fill="#FBF8F1">Browser</text>
+<text x="130" y="168" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#C9D3E3">(client)</text>
+<rect x="1404" y="40" width="260" height="190" rx="22" fill="#1F6F66"/>
+<text x="1534" y="128" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="32" font-weight="700" fill="#FBF8F1">Web server</text>
+<text x="1534" y="168" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#D6ECE8">(hpuniv.ac.in)</text>
+<g class="pop" style="animation-delay:0.2s">
+<path d="M 280 95 L 1380 95" stroke="#1F6F66" stroke-width="6"/><path d="M 1376 81 L 1398 95 L 1376 109 Z" fill="#1F6F66"/>
+<rect x="420" y="20" width="820" height="56" rx="12" fill="#EFE8DA"/>
+<text x="830" y="58" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">REQUEST:  GET /results  HTTP/1.1</text>
+</g>
+<g class="pop" style="animation-delay:0.6s">
+<path d="M 1384 185 L 284 185" stroke="#B7791F" stroke-width="6"/><path d="M 288 171 L 266 185 L 288 199 Z" fill="#B7791F"/>
+<rect x="420" y="200" width="820" height="56" rx="12" fill="#FCEBD0"/>
+<text x="830" y="238" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">RESPONSE:  HTTP/1.1 200 OK  + HTML page</text>
+</g>
+</svg>
+<div class="cards" style="margin-top:40px">
+<div class="card"><p class="tag">Basics</p><p><b>Port 80</b> · request–response · <b>stateless</b>: each request is separate, the server doesn’t remember you</p></div>
+<div class="card"><p class="tag">Main methods</p><p><b class="mono">GET</b>: fetch a page<br><b class="mono">POST</b>: send form data (login, roll number)</p></div>
+<div class="card"><p class="tag">Status codes</p><p><b class="mono">200</b> OK · <b class="mono">301</b> Moved<br><b class="mono">404</b> Not Found · <b class="mono">500</b> Server Error</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="https">
+<p class="eyebrow">Protocol 2</p>
+<h2>HTTPS: HTTP + Security</h2>
+<svg aria-label="Comparison on public Wi-Fi. With HTTP, a hacker in the middle can read the password rohan123 in plain text. With HTTPS, the hacker sees only scrambled characters, because the data is encrypted. A padlock symbol marks the HTTPS row." width="1664" height="360" viewBox="0 0 1664 360" style="margin-top:24px">
+<g font-family="Space Grotesk, Arial, sans-serif">
+<text x="0" y="40" font-size="30" font-weight="700" fill="#B23A48">HTTP on public Wi-Fi</text>
+<rect x="0" y="60" width="220" height="90" rx="18" fill="#14213D"/><text x="110" y="115" text-anchor="middle" font-size="28" font-weight="700" fill="#FBF8F1">You</text>
+<path d="M 230 105 L 1420 105" stroke="#B23A48" stroke-width="5"/>
+<rect x="1440" y="60" width="224" height="90" rx="18" fill="#1F6F66"/><text x="1552" y="115" text-anchor="middle" font-size="28" font-weight="700" fill="#FBF8F1">Website</text>
+<rect x="420" y="78" width="400" height="56" rx="12" fill="#F6DDE0"/><text x="620" y="116" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">password=rohan123</text>
+<circle cx="1050" cy="105" r="34" fill="#B23A48"/><text x="1050" y="116" text-anchor="middle" font-size="30" font-weight="700" fill="#FBF8F1">!</text>
+<text x="1100" y="96" font-family="Nunito Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#B23A48">Hacker can</text><text x="1100" y="126" font-family="Nunito Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#B23A48">read it</text>
+</g>
+<g class="pop" style="animation-delay:0.4s" font-family="Space Grotesk, Arial, sans-serif">
+<text x="0" y="230" font-size="30" font-weight="700" fill="#1F6F66">HTTPS (padlock)</text>
+<rect x="0" y="250" width="220" height="90" rx="18" fill="#14213D"/><text x="110" y="305" text-anchor="middle" font-size="28" font-weight="700" fill="#FBF8F1">You</text>
+<path d="M 230 295 L 1420 295" stroke="#1F6F66" stroke-width="5"/>
+<rect x="1440" y="250" width="224" height="90" rx="18" fill="#1F6F66"/><text x="1552" y="305" text-anchor="middle" font-size="28" font-weight="700" fill="#FBF8F1">Website</text>
+<rect x="420" y="268" width="400" height="56" rx="12" fill="#D6ECE8"/><text x="620" y="306" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">x8#Kq!2zP@9w…</text>
+<rect x="1036" y="282" width="40" height="34" rx="6" fill="#1F6F66"/><path d="M 1044 282 L 1044 270 A 12 12 0 0 1 1068 270 L 1068 282" fill="none" stroke="#1F6F66" stroke-width="6"/>
+<text x="1100" y="286" font-family="Nunito Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F6F66">Hacker sees</text><text x="1100" y="316" font-family="Nunito Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F6F66">only gibberish</text>
+</g>
+</svg>
+<div class="cards" style="margin-top:32px">
+<div class="card"><p class="tag">How</p><p>Encrypts data using <b>TLS</b> (earlier called SSL)</p></div>
+<div class="card"><p class="tag">Port</p><p><b>443</b> (HTTP uses 80)</p></div>
+<div class="card"><p class="tag">Trust</p><p>A <b>certificate</b> proves the site is genuine</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="ftp">
+<p class="eyebrow">Protocol 3</p>
+<h2>FTP: File Transfer Protocol</h2>
+<div style="display:flex; gap:64px; align-items:center; margin-top:32px;">
+<svg aria-label="Diagram: a developer’s computer running an FTP client such as FileZilla, connected to an FTP server. An upload arrow carries website files to the server and a download arrow brings files back. Labels show port 21 for control and port 20 for data." width="820" height="520" viewBox="0 0 820 520" style="flex:none">
+<rect x="0" y="150" width="260" height="220" rx="22" fill="#14213D"/>
+<text x="130" y="248" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#FBF8F1">Your computer</text>
+<text x="130" y="290" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#C9D3E3">FTP client</text>
+<text x="130" y="322" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#C9D3E3">(e.g. FileZilla)</text>
+<rect x="560" y="150" width="260" height="220" rx="22" fill="#1F6F66"/>
+<text x="690" y="248" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#FBF8F1">FTP server</text>
+<text x="690" y="290" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#D6ECE8">stores files</text>
+<g class="pop" style="animation-delay:0.2s">
+<path d="M 270 220 L 540 220" stroke="#F2A541" stroke-width="8"/><path d="M 534 204 L 556 220 L 534 236 Z" fill="#F2A541"/>
+<text x="410" y="200" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#B7791F">Upload</text>
+</g>
+<g class="pop" style="animation-delay:0.5s">
+<path d="M 550 300 L 280 300" stroke="#1F6F66" stroke-width="8"/><path d="M 286 284 L 264 300 L 286 316 Z" fill="#1F6F66"/>
+<text x="410" y="346" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#1F6F66">Download</text>
+</g>
+<rect x="160" y="420" width="500" height="80" rx="18" fill="#EFE8DA"/>
+<text x="410" y="470" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="26" font-weight="700" fill="#14213D">Port 21: control · 20: data</text>
+<text x="410" y="80" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#14213D">Login: username + password</text>
+</svg>
+<div class="mini" style="flex:1; display:flex; flex-direction:column; gap:24px;">
+<p class="story">FTP transfers <b>files</b> between a client and a server: uploading and downloading, with a login.</p>
+<div class="card"><p class="tag">Typical use</p><p>Uploading a website’s files to its web server</p></div>
+<div class="card"><p class="tag">Problem</p><p>Sends passwords and files <b>unencrypted</b></p></div>
+<div class="card"><p class="tag">Secure versions</p><p><b>SFTP</b> and <b>FTPS</b> add encryption</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="email-flow">
+<p class="eyebrow">Protocols 4, 5 and 6 · Email</p>
+<h2>How an email travels: SMTP sends, IMAP/POP3 receive</h2>
+<svg aria-label="Email journey: the university office writes an email, which is sent using SMTP to the university’s mail server, then using SMTP again to Rohan’s mail server such as Gmail. Rohan’s phone then fetches the email from his mail server using IMAP or POP3." width="1664" height="460" viewBox="0 0 1664 460" style="margin-top:32px">
+<g font-family="Space Grotesk, Arial, sans-serif" text-anchor="middle">
+<g class="pop" style="animation-delay:0s"><rect x="0" y="130" width="280" height="160" rx="22" fill="#14213D"/><text x="140" y="200" font-size="28" font-weight="700" fill="#FBF8F1">University</text><text x="140" y="236" font-size="28" font-weight="700" fill="#FBF8F1">office (sender)</text></g>
+<g class="pop" style="animation-delay:0.2s"><path d="M 290 210 L 420 210" stroke="#F2A541" stroke-width="8"/><path d="M 414 194 L 438 210 L 414 226 Z" fill="#F2A541"/><text x="364" y="180" font-size="28" font-weight="700" fill="#B7791F">SMTP</text>
+<rect x="450" y="130" width="300" height="160" rx="22" fill="#D6ECE8"/><text x="600" y="200" font-size="28" font-weight="700" fill="#14213D">Sender’s</text><text x="600" y="236" font-size="28" font-weight="700" fill="#14213D">mail server</text></g>
+<g class="pop" style="animation-delay:0.4s"><path d="M 760 210 L 890 210" stroke="#F2A541" stroke-width="8"/><path d="M 884 194 L 908 210 L 884 226 Z" fill="#F2A541"/><text x="834" y="180" font-size="28" font-weight="700" fill="#B7791F">SMTP</text>
+<rect x="920" y="130" width="300" height="160" rx="22" fill="#D6ECE8"/><text x="1070" y="200" font-size="28" font-weight="700" fill="#14213D">Rohan’s mail</text><text x="1070" y="236" font-size="28" font-weight="700" fill="#14213D">server (Gmail)</text></g>
+<g class="pop" style="animation-delay:0.6s"><path d="M 1230 210 L 1360 210" stroke="#1F6F66" stroke-width="8"/><path d="M 1354 194 L 1378 210 L 1354 226 Z" fill="#1F6F66"/><text x="1304" y="168" font-size="26" font-weight="700" fill="#1F6F66">IMAP</text><text x="1304" y="258" font-size="26" font-weight="700" fill="#1F6F66">or POP3</text>
+<rect x="1384" y="130" width="280" height="160" rx="22" fill="#1F6F66"/><text x="1524" y="200" font-size="28" font-weight="700" fill="#FBF8F1">Rohan’s</text><text x="1524" y="236" font-size="28" font-weight="700" fill="#FBF8F1">phone</text></g>
+</g>
+<rect x="0" y="340" width="1050" height="100" rx="20" fill="#FCEBD0"/>
+<text x="525" y="402" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">SMTP = Simple Mail Transfer Protocol: PUSHES mail</text>
+<rect x="1080" y="340" width="584" height="100" rx="20" fill="#D6ECE8"/>
+<text x="1372" y="402" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#14213D">IMAP / POP3: PULL mail</text>
+</svg>
+<p class="lead">Memory trick: <b>S</b>MTP = <b>S</b>end. IMAP and POP3 = receive (read your inbox).</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="imap-pop3">
+<p class="eyebrow">Exam favourite</p>
+<h2>IMAP vs POP3</h2>
+<div class="cards">
+<div class="card"><p class="tag">IMAP · Internet Message Access Protocol</p><h3>Emails stay on the server and sync</h3><p>Read on your phone, and it shows as read on your laptop too. Folders and deletions sync everywhere.</p><p><b>Best for:</b> many devices (most people today)</p><p class="mono"><b>Port 143 · secure 993</b></p></div>
+<div class="card"><p class="tag">POP3 · Post Office Protocol v3</p><h3>Emails are downloaded, often deleted from the server</h3><p>Mail moves to one device. Other devices may not see it. Works offline after downloading.</p><p><b>Best for:</b> one device, limited server space</p><p class="mono"><b>Port 110 · secure 995</b></p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="protocol-table">
+<p class="eyebrow">Summary · copy this in your notebook</p>
+<h2>All six protocols at a glance</h2>
+<table class="tbl compact four">
+<tr><th>Protocol</th><th>Full form</th><th>Used for</th><th>Port</th></tr>
+<tr><td class="term">HTTP</td><td>HyperText Transfer Protocol</td><td>Loading web pages</td><td class="mono">80</td></tr>
+<tr><td class="term">HTTPS</td><td>HTTP Secure (with TLS)</td><td>Secure, encrypted web pages</td><td class="mono">443</td></tr>
+<tr><td class="term">FTP</td><td>File Transfer Protocol</td><td>Uploading and downloading files</td><td class="mono">20, 21</td></tr>
+<tr><td class="term">SMTP</td><td>Simple Mail Transfer Protocol</td><td>Sending email</td><td class="mono">25, 587</td></tr>
+<tr><td class="term">IMAP</td><td>Internet Message Access Protocol</td><td>Reading email, synced on server</td><td class="mono">143, 993</td></tr>
+<tr><td class="term">POP3</td><td>Post Office Protocol version 3</td><td>Downloading email to one device</td><td class="mono">110, 995</td></tr>
+</table>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="protocol-quiz" class="discuss">
+<p class="eyebrow">Quick quiz</p>
+<h2>Which protocol is working?</h2>
+<div class="grid3" style="grid-template-columns: repeat(2, 1fr);">
+<div class="card"><p class="tag">1</p><h3>You log in to net banking and see a padlock.</h3></div>
+<div class="card"><p class="tag">2</p><h3>You click “Send” on an email in Gmail.</h3></div>
+<div class="card"><p class="tag">3</p><h3>A web developer uploads new pages to the college server.</h3></div>
+<div class="card"><p class="tag">4</p><h3>You read the same email on your phone and laptop, and both show it as read.</h3></div>
+</div>
+<p class="pill">Pairs · 3 minutes · then answer aloud</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="sec-webpages" class="dark">
+<p class="eyebrow">Part 3</p>
+<div class="spacer"></div>
+<h1>Types of web pages</h1>
+<p class="lead">Static · Dynamic · Active</p>
+<div class="spacer"></div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="page-types">
+<p class="eyebrow">Three types of web pages</p>
+<h2>Static, dynamic and active pages</h2>
+<div class="cards">
+<div class="card"><p class="tag">1 · Static</p><h3>Same for everyone</h3><p>A fixed HTML file, sent exactly as it is stored.</p><p><b>Example:</b> college “About Us” page</p><p class="mono"><b>HTML, CSS</b></p></div>
+<div class="card"><p class="tag">2 · Dynamic</p><h3>Made for you, on the server</h3><p>The server builds the page when you request it, often from a database.</p><p><b>Example:</b> Rohan’s result page</p><p class="mono"><b>PHP, Python + database</b></p></div>
+<div class="card"><p class="tag">3 · Active</p><h3>Runs in your browser</h3><p>Programs run in your browser and update the page without reloading.</p><p><b>Example:</b> live cricket score, Google Maps</p><p class="mono"><b>JavaScript</b></p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="page-compare">
+<p class="eyebrow">Exam favourite</p>
+<h2>Static vs dynamic vs active</h2>
+<table class="tbl compact four">
+<tr><th>Basis</th><th>Static</th><th>Dynamic</th><th>Active</th></tr>
+<tr><td class="term">Content</td><td>Fixed, same for all</td><td>Changes per user or request</td><td>Changes on screen without reload</td></tr>
+<tr><td class="term">Processed</td><td>Not processed</td><td>On the server</td><td>In the browser (client side)</td></tr>
+<tr><td class="term">Technology</td><td>HTML, CSS</td><td>PHP, Python, ASP.NET, Node.js + database</td><td>JavaScript</td></tr>
+<tr><td class="term">Speed</td><td>Fastest</td><td>Slower: server does work</td><td>Fast after loading</td></tr>
+<tr><td class="term">Updating</td><td>Edit the file by hand</td><td>Update the database</td><td>Script updates live</td></tr>
+<tr><td class="term">Example</td><td>“About Us” page</td><td>Result page, online shopping</td><td>Live score, maps, chat</td></tr>
+</table>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="sec-howweb" class="dark">
+<p class="eyebrow">Part 4</p>
+<div class="spacer"></div>
+<h1>How the web works</h1>
+<p class="lead">Client-server architecture · URL · DNS · web servers · browsers · search engines · proxy servers</p>
+<div class="spacer"></div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="client-server">
+<p class="eyebrow">Client-server architecture</p>
+<h2>Clients ask, servers serve</h2>
+<div style="display:flex; gap:64px; align-items:center; margin-top:24px;">
+<svg aria-label="Diagram: four clients, a phone, a laptop, a lab PC and a tablet, each send requests to one central server and receive responses from it." width="800" height="600" viewBox="0 0 800 600" style="flex:none">
+<g class="pop" style="animation-delay:0.3s"><rect x="290" y="200" width="220" height="200" rx="24" fill="#1F6F66"/>
+<g fill="#F2A541"><rect x="320" y="232" width="160" height="22" rx="6"/><rect x="320" y="266" width="160" height="22" rx="6"/><rect x="320" y="300" width="160" height="22" rx="6"/></g>
+<text x="400" y="370" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="30" font-weight="700" fill="#FBF8F1">Server</text></g>
+<g stroke="#14213D" stroke-width="5"><line x1="180" y1="110" x2="300" y2="210"/><line x1="620" y1="110" x2="500" y2="210"/><line x1="180" y1="490" x2="300" y2="390"/><line x1="620" y1="490" x2="500" y2="390"/></g>
+<g font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle" fill="#14213D">
+<g class="pop" style="animation-delay:0s"><rect x="20" y="40" width="200" height="100" rx="20" fill="#EFE8DA"/><text x="120" y="100">Phone</text></g>
+<g class="pop" style="animation-delay:0.05s"><rect x="580" y="40" width="200" height="100" rx="20" fill="#EFE8DA"/><text x="680" y="100">Laptop</text></g>
+<g class="pop" style="animation-delay:0.1s"><rect x="20" y="460" width="200" height="100" rx="20" fill="#EFE8DA"/><text x="120" y="520">Lab PC</text></g>
+<g class="pop" style="animation-delay:0.15s"><rect x="580" y="460" width="200" height="100" rx="20" fill="#EFE8DA"/><text x="680" y="520">Tablet</text></g>
+</g>
+<text x="400" y="40" text-anchor="middle" font-family="Nunito Sans, Arial, sans-serif" font-size="24" font-weight="700" fill="#1F6F66">request → ← response</text>
+</svg>
+<div class="mini" style="flex:1; display:flex; flex-direction:column; gap:20px;">
+<div class="card"><p class="tag">Client</p><p>Asks for a service: browser, email app</p></div>
+<div class="card"><p class="tag">Server</p><p>Provides it: web, mail, file, DNS servers</p></div>
+<div class="card"><p class="tag">Advantages</p><p>Central data, security, easy updates</p></div>
+<div class="card" style="background:#F6DDE0"><p class="tag" style="color:#B23A48">Weakness</p><p>Too many clients overload the server: result day!</p></div>
+</div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="url">
+<p class="eyebrow">URL: Uniform Resource Locator</p>
+<h2>Reading a web address, part by part</h2>
+<svg aria-label="The example URL https://www.hpuniv.ac.in:443/results/index.php?roll=12345#marks broken into labelled parts: protocol https, subdomain www, domain name hpuniv, top-level domain .ac.in, port 443, path /results/index.php, query string ?roll=12345, and fragment #marks." width="1664" height="440" viewBox="0 0 1664 440" style="margin-top:48px">
+<g font-family="JetBrains Mono, Courier New, monospace" font-size="40" font-weight="700">
+<text x="76" y="90" fill="#B23A48">https://</text>
+<text x="268" y="90" fill="#7A5AA6">www.</text>
+<text x="364" y="90" fill="#14213D">hpuniv</text>
+<text x="508" y="90" fill="#1F6F66">.ac.in</text>
+<text x="652" y="90" fill="#B7791F">:443</text>
+<text x="748" y="90" fill="#2F6DB5">/results/index.php</text>
+<text x="1180" y="90" fill="#8A5A3B">?roll=12345</text>
+<text x="1444" y="90" fill="#5F6672">#marks</text>
+</g>
+<g>
+<rect x="76" y="110" width="186" height="10" rx="5" fill="#B23A48"/><rect x="268" y="110" width="90" height="10" rx="5" fill="#7A5AA6"/><rect x="364" y="110" width="138" height="10" rx="5" fill="#14213D"/><rect x="508" y="110" width="138" height="10" rx="5" fill="#1F6F66"/><rect x="652" y="110" width="90" height="10" rx="5" fill="#B7791F"/><rect x="748" y="110" width="426" height="10" rx="5" fill="#2F6DB5"/><rect x="1180" y="110" width="258" height="10" rx="5" fill="#8A5A3B"/><rect x="1444" y="110" width="138" height="10" rx="5" fill="#5F6672"/>
+</g>
+<g stroke="#C9C2B3" stroke-width="3">
+<line x1="169" y1="125" x2="169" y2="190"/><line x1="433" y1="125" x2="433" y2="190"/><line x1="697" y1="125" x2="697" y2="190"/><line x1="1309" y1="125" x2="1309" y2="190"/>
+<line x1="313" y1="125" x2="313" y2="300"/><line x1="577" y1="125" x2="577" y2="300"/><line x1="961" y1="125" x2="961" y2="300"/><line x1="1513" y1="125" x2="1513" y2="300"/>
+</g>
+<g font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" text-anchor="middle">
+<text x="169" y="226" fill="#B23A48">Protocol</text><text x="433" y="226" fill="#14213D">Domain</text><text x="697" y="226" fill="#B7791F">Port</text><text x="1309" y="226" fill="#8A5A3B">Query</text>
+<text x="313" y="336" fill="#7A5AA6">Subdomain</text><text x="577" y="336" fill="#1F6F66">TLD</text><text x="961" y="336" fill="#2F6DB5">Path</text><text x="1513" y="336" fill="#5F6672">Fragment</text>
+</g>
+<g font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568" text-anchor="middle">
+<text x="169" y="260">how to talk</text><text x="433" y="260">website name</text><text x="697" y="260">server door</text><text x="1309" y="260">extra data</text>
+<text x="313" y="370">part of site</text><text x="577" y="370">.ac = academic</text><text x="577" y="400">.in = India</text><text x="961" y="370">which file/page</text><text x="1513" y="370">jump to section</text>
+</g>
+</svg>
+<p class="lead">Only <b>protocol</b> and <b>domain</b> are always needed. The browser fills in the rest, like port 443 for HTTPS.</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="dns">
+<p class="eyebrow">DNS: Domain Name System</p>
+<h2>The phonebook of the Internet</h2>
+<svg aria-label="DNS lookup steps. 1, the browser asks a DNS resolver, usually run by the internet provider, for the IP of hpuniv.ac.in. 2, the resolver asks a root server, which points to the .in server. 3, the .in top-level-domain server points to the server responsible for hpuniv.ac.in. 4, that authoritative server returns the IP address. 5, the resolver gives the IP to the browser, which saves it in its cache." width="1664" height="470" viewBox="0 0 1664 470" style="margin-top:24px">
+<g font-family="Space Grotesk, Arial, sans-serif" text-anchor="middle">
+<g class="pop" style="animation-delay:0s"><rect x="0" y="170" width="250" height="140" rx="22" fill="#14213D"/><text x="125" y="230" font-size="28" font-weight="700" fill="#FBF8F1">Browser</text><text x="125" y="268" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#C9D3E3">checks cache first</text></g>
+<g class="pop" style="animation-delay:0.15s"><rect x="420" y="170" width="280" height="140" rx="22" fill="#F2A541"/><text x="560" y="230" font-size="28" font-weight="700" fill="#14213D">DNS resolver</text><text x="560" y="268" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#14213D">usually your ISP</text>
+<path d="M 255 220 L 410 220" stroke="#1F6F66" stroke-width="5"/><path d="M 404 208 L 418 220 L 404 232 Z" fill="#1F6F66"/><text x="335" y="205" font-size="26" font-weight="700" fill="#14213D">1</text>
+<path d="M 415 270 L 262 270" stroke="#B7791F" stroke-width="5"/><path d="M 268 258 L 254 270 L 268 282 Z" fill="#B7791F"/><text x="335" y="306" font-size="26" font-weight="700" fill="#14213D">5 · IP</text></g>
+<g class="pop" style="animation-delay:0.3s"><rect x="900" y="10" width="320" height="120" rx="22" fill="#D6ECE8"/><text x="1060" y="62" font-size="28" font-weight="700" fill="#14213D">Root server</text><text x="1060" y="100" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">“ask the .in server”</text>
+<path d="M 705 190 L 893 90" stroke="#1F6F66" stroke-width="5"/><text x="790" y="125" font-size="26" font-weight="700" fill="#14213D">2</text></g>
+<g class="pop" style="animation-delay:0.45s"><rect x="900" y="180" width="320" height="120" rx="22" fill="#D6ECE8"/><text x="1060" y="232" font-size="28" font-weight="700" fill="#14213D">TLD server (.in)</text><text x="1060" y="270" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">“ask hpuniv’s server”</text>
+<path d="M 705 240 L 893 240" stroke="#1F6F66" stroke-width="5"/><text x="790" y="228" font-size="26" font-weight="700" fill="#14213D">3</text></g>
+<g class="pop" style="animation-delay:0.6s"><rect x="900" y="350" width="320" height="120" rx="22" fill="#1F6F66"/><text x="1060" y="402" font-size="28" font-weight="700" fill="#FBF8F1">Authoritative</text><text x="1060" y="440" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#D6ECE8">“IP = 203.0.113.25”</text>
+<path d="M 705 290 L 893 390" stroke="#1F6F66" stroke-width="5"/><text x="790" y="370" font-size="26" font-weight="700" fill="#14213D">4</text></g>
+</g>
+<g class="pop" style="animation-delay:0.8s">
+<rect x="1290" y="120" width="374" height="240" rx="22" fill="#EFE8DA"/>
+<text x="1477" y="176" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#14213D">Name → number</text>
+<text x="1477" y="232" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="24" font-weight="700" fill="#1F6F66">hpuniv.ac.in</text>
+<text x="1477" y="270" text-anchor="middle" font-family="Space Grotesk, Arial, sans-serif" font-size="28" font-weight="700" fill="#5F6672">↓</text>
+<text x="1477" y="310" text-anchor="middle" font-family="JetBrains Mono, Courier New, monospace" font-size="24" font-weight="700" fill="#B7791F">203.0.113.25</text>
+</g>
+</svg>
+<p class="lead">DNS converts easy <b>domain names</b> into the <b>IP addresses</b> computers use. It runs on <b>port 53</b>, usually in milliseconds.</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="web-server">
+<p class="eyebrow">Web servers</p>
+<h2>The computer that answers your request</h2>
+<p class="lead">A <b>web server</b> is software, and the computer it runs on, that stores websites and sends web pages to browsers over HTTP/HTTPS.</p>
+<div class="cards">
+<div class="card"><p class="tag">What it does</p><h3>Receives, finds, responds</h3><p>Gets the request, finds the file or runs the program, and sends back the page.</p></div>
+<div class="card"><p class="tag">Popular software</p><h3>Apache · Nginx · IIS</h3><p>Apache and Nginx are free and open source. IIS is from Microsoft.</p></div>
+<div class="card"><p class="tag">Where it lives</p><h3>Data centres and the cloud</h3><p>Running 24×7. Colleges often rent space from hosting or cloud providers.</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="browser">
+<p class="eyebrow">Web browsers</p>
+<h2>The client you use every day</h2>
+<p class="lead">A <b>web browser</b> is a client application that requests web pages from servers and displays them.</p>
+<div class="grid3">
+<div class="card"><p class="tag">1 · Request</p><p>Turns the URL into DNS and HTTP/HTTPS requests</p></div>
+<div class="card"><p class="tag">2 · Render</p><p>Reads HTML, CSS and JavaScript and draws the page</p></div>
+<div class="card"><p class="tag">3 · Run scripts</p><p>Runs JavaScript for active pages</p></div>
+<div class="card"><p class="tag">4 · Secure</p><p>Checks certificates, shows the padlock, warns about unsafe sites</p></div>
+<div class="card"><p class="tag">5 · Remember</p><p>Stores history, bookmarks, cookies and cache</p></div>
+<div class="card"><p class="tag">Examples</p><p>Chrome · Firefox · Safari · Edge · Opera</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="search-engine">
+<p class="eyebrow">Search engines</p>
+<h2>How Google finds a page in a fraction of a second</h2>
+<svg aria-label="Three-step process: 1, crawl: programs called crawlers or spiders visit pages and follow links; 2, index: the content is stored in a huge searchable index, like the index at the back of a book; 3, rank: when you search, an algorithm ranks matching pages by relevance and quality, and shows the results." width="1664" height="360" viewBox="0 0 1664 360" style="margin-top:40px">
+<g font-family="Space Grotesk, Arial, sans-serif" text-anchor="middle">
+<g class="pop" style="animation-delay:0s"><rect x="0" y="20" width="480" height="320" rx="26" fill="#EFE8DA"/><text x="240" y="90" font-size="30" font-weight="700" fill="#1F6F66">STEP 1</text><text x="240" y="150" font-size="44" font-weight="700" fill="#14213D">Crawl</text><text x="240" y="210" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#4A5568">“Spiders” visit pages</text><text x="240" y="246" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#4A5568">and follow every link</text></g>
+<g class="pop" style="animation-delay:0.25s"><path d="M 490 180 L 570 180" stroke="#1F6F66" stroke-width="7"/><path d="M 564 164 L 588 180 L 564 196 Z" fill="#1F6F66"/>
+<rect x="592" y="20" width="480" height="320" rx="26" fill="#D6ECE8"/><text x="832" y="90" font-size="30" font-weight="700" fill="#1F6F66">STEP 2</text><text x="832" y="150" font-size="44" font-weight="700" fill="#14213D">Index</text><text x="832" y="210" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#4A5568">Store words and pages, like</text><text x="832" y="246" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#4A5568">the index of a textbook</text></g>
+<g class="pop" style="animation-delay:0.5s"><path d="M 1082 180 L 1162 180" stroke="#1F6F66" stroke-width="7"/><path d="M 1156 164 L 1180 180 L 1156 196 Z" fill="#1F6F66"/>
+<rect x="1184" y="20" width="480" height="320" rx="26" fill="#14213D"/><text x="1424" y="90" font-size="30" font-weight="700" fill="#F2A541">STEP 3</text><text x="1424" y="150" font-size="44" font-weight="700" fill="#FBF8F1">Rank</text><text x="1424" y="210" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#C9D3E3">Order results by relevance,</text><text x="1424" y="246" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#C9D3E3">quality and freshness</text></g>
+</g>
+</svg>
+<p class="lead">Examples: <b>Google</b>, <b>Bing</b>, <b>DuckDuckGo</b> (privacy-focused), <b>Yahoo</b>. A search engine is a website; a browser is the app you open it in.</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="proxy">
+<p class="eyebrow">Proxy servers</p>
+<h2>The middleman between you and the web</h2>
+<svg aria-label="Diagram: student devices on college Wi-Fi send requests to a proxy server, which forwards them to the Internet. The proxy blocks some sites, keeps a cache of popular pages, hides users’ addresses and keeps logs." width="1664" height="300" viewBox="0 0 1664 300" style="margin-top:32px">
+<g font-family="Space Grotesk, Arial, sans-serif" text-anchor="middle">
+<rect x="0" y="70" width="330" height="160" rx="24" fill="#EFE8DA"/><text x="165" y="138" font-size="30" font-weight="700" fill="#14213D">Students on</text><text x="165" y="178" font-size="30" font-weight="700" fill="#14213D">college Wi-Fi</text>
+<g class="pop" style="animation-delay:0.2s"><path d="M 340 150 L 600 150" stroke="#1F6F66" stroke-width="7"/><path d="M 594 134 L 618 150 L 594 166 Z" fill="#1F6F66"/><text x="475" y="130" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">request</text>
+<rect x="630" y="40" width="400" height="220" rx="24" fill="#F2A541"/><text x="830" y="130" font-size="36" font-weight="700" fill="#14213D">Proxy server</text><text x="830" y="176" font-family="Nunito Sans, Arial, sans-serif" font-size="26" fill="#14213D">checks · filters · caches</text></g>
+<g class="pop" style="animation-delay:0.4s"><path d="M 1040 150 L 1300 150" stroke="#1F6F66" stroke-width="7"/><path d="M 1294 134 L 1318 150 L 1294 166 Z" fill="#1F6F66"/><text x="1175" y="130" font-family="Nunito Sans, Arial, sans-serif" font-size="24" fill="#4A5568">forwards</text>
+<rect x="1330" y="70" width="334" height="160" rx="24" fill="#14213D"/><text x="1497" y="162" font-size="32" font-weight="700" fill="#FBF8F1">Internet</text></g>
+</g>
+</svg>
+<div class="grid3" style="grid-template-columns: repeat(4, 1fr); margin-top:40px">
+<div class="card"><p class="tag">Filtering</p><p>Blocks unwanted sites on college or office networks</p></div>
+<div class="card"><p class="tag">Caching</p><p>Saves popular pages to load them faster</p></div>
+<div class="card"><p class="tag">Privacy</p><p>Websites see the proxy’s address, not yours</p></div>
+<div class="card"><p class="tag">Security</p><p>Scans traffic and keeps logs</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="journey">
+<p class="eyebrow">Back to Rohan · putting it all together</p>
+<h2>When you press Enter: all 10 steps</h2>
+<div class="grid3 mini" style="grid-template-columns: repeat(2, 1fr); gap:16px 32px;">
+<div class="card"><p><b>1 ·</b> Rohan types <span class="mono">hpuniv.ac.in</span>, presses Enter</p></div>
+<div class="card"><p><b>6 ·</b> Browser sends <span class="mono">GET /results</span> (HTTP request)</p></div>
+<div class="card"><p><b>2 ·</b> Browser reads the <b>URL</b>, checks its cache</p></div>
+<div class="card"><p><b>7 ·</b> <b>Web server</b> builds a <b>dynamic page</b> (database)</p></div>
+<div class="card"><p><b>3 ·</b> <b>DNS</b> turns the name into an IP address</p></div>
+<div class="card"><p><b>8 ·</b> Server replies <span class="mono">200 OK</span> + HTML</p></div>
+<div class="card"><p><b>4 ·</b> Request may pass a <b>proxy</b> (college Wi-Fi)</p></div>
+<div class="card"><p><b>9 ·</b> <b>Browser</b> renders HTML, CSS, runs JavaScript</p></div>
+<div class="card"><p><b>5 ·</b> Secure <b>HTTPS</b> connection is set up (padlock)</p></div>
+<div class="card" style="background:#1F6F66"><p style="color:#FBF8F1"><b>10 ·</b> “PASS!” appears. Total: about 2 seconds</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="try-it" class="discuss">
+<p class="eyebrow">Computer lab activity</p>
+<h2>See it with your own eyes</h2>
+<div class="grid3">
+<div class="card"><p class="tag">1 · DNS</p><h3>Find a website’s IP</h3><p class="mono">nslookup hpuniv.ac.in</p></div>
+<div class="card"><p class="tag">2 · HTTPS</p><h3>Click the padlock</h3><p>View the site’s certificate</p></div>
+<div class="card"><p class="tag">3 · HTTP</p><h3>Press F12 → Network</h3><p>Reload; see requests and 200s</p></div>
+<div class="card"><p class="tag">4 · Status code</p><h3>Make a 404</h3><p>Add a made-up page to any URL</p></div>
+<div class="card"><p class="tag">5 · HTML</p><h3>View page source</h3><p>Right-click → View page source</p></div>
+<div class="card"><p class="tag">6 · URL</p><h3>Label a URL</h3><p>Copy a shopping URL and mark its parts</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="key-terms">
+<p class="eyebrow">Write these in your notebook</p>
+<h2>Key terms</h2>
+<table class="tbl compact">
+<tr><th>Term</th><th>Meaning in simple words</th></tr>
+<tr><td class="term">Internet</td><td>Global network of networks using TCP/IP</td></tr>
+<tr><td class="term">WWW</td><td>Linked web pages accessed through browsers using HTTP</td></tr>
+<tr><td class="term">Intranet</td><td>Private network for one organisation’s members only</td></tr>
+<tr><td class="term">Protocol</td><td>Set of rules for communication between computers</td></tr>
+<tr><td class="term">IP address</td><td>Unique number that identifies a device on a network</td></tr>
+<tr><td class="term">DNS</td><td>System that converts domain names into IP addresses</td></tr>
+<tr><td class="term">URL</td><td>Complete address of a resource on the web</td></tr>
+<tr><td class="term">Proxy server</td><td>Middleman server between users and the Internet</td></tr>
+</table>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="recap">
+<p class="eyebrow">What we learned today</p>
+<h2>Four ideas to remember</h2>
+<div class="grid3" style="grid-template-columns: repeat(2, 1fr);">
+<div class="card"><p class="tag">1 · Internet ≠ Web</p><p>The Internet is the network (roads). The Web is one service on it (shops). Intranets are private versions.</p></div>
+<div class="card"><p class="tag">2 · Protocols are rules</p><p>HTTP/HTTPS for web pages, FTP for files, SMTP to send email, IMAP/POP3 to receive it.</p></div>
+<div class="card"><p class="tag">3 · Three page types</p><p>Static (same for all), dynamic (built on the server), active (runs in the browser).</p></div>
+<div class="card"><p class="tag">4 · Client asks, server answers</p><p>URL → DNS → (proxy) → HTTPS request → web server → response → browser renders.</p></div>
+</div>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+<section id="exit-ticket" class="discuss">
+<p class="eyebrow">Exit ticket · on a slip of paper</p>
+<h2>Before you leave…</h2>
+<div class="cards">
+<div class="card"><p class="tag">Question 1</p><h3>Give one difference between the Internet and the WWW.</h3></div>
+<div class="card"><p class="tag">Question 2</p><h3>What does DNS do, in one sentence?</h3></div>
+<div class="card"><p class="tag">Question 3</p><h3>One thing that is still unclear to me is ______.</h3></div>
+</div>
+<p class="pill">Individually · 3 minutes</p>
+<p class="footer">Dr. Abhinav Sharma | BSc (Computer Science) DSC | IInd Sem | COMP-201: Internet and Web Technology<br>Prepared with AI assistance under the author’s direction</p>
+</section>
+</div>
+<div id="bar">
+  <button id="prev" aria-label="Previous slide">◀ Prev</button>
+  <button id="next" aria-label="Next slide">Next ▶</button>
+  <span id="count"></span>
+  <span class="grow"></span>
+  <span>← → keys · F fullscreen</span>
+  <button id="fsBtn">Fullscreen</button>
+</div>
+<script>
+(function () {
+  var deck = document.getElementById('deck');
+  var slides = Array.prototype.slice.call(deck.children).filter(function (n) { return n.tagName === 'SECTION'; });
+  var i = 0;
+  function fit() {
+    var s = Math.min(window.innerWidth / 1920, window.innerHeight / 1080);
+    deck.style.transform = 'scale(' + s + ')';
+    deck.style.left = ((window.innerWidth - 1920 * s) / 2) + 'px';
+    deck.style.top = ((window.innerHeight - 1080 * s) / 2) + 'px';
+  }
+  function show(n) {
+    n = Math.max(0, Math.min(slides.length - 1, n));
+    slides[i].classList.remove('active');
+    i = n;
+    void slides[i].offsetWidth;
+    slides[i].classList.add('active');
+    document.getElementById('count').textContent = (i + 1) + ' / ' + slides.length;
+    document.getElementById('progress').style.width = ((i + 1) / slides.length * 100) + '%';
+    if (location.hash !== '#' + (i + 1)) history.replaceState(null, '', '#' + (i + 1));
+  }
+  function next() { show(i + 1); }
+  function prev() { show(i - 1); }
+  function fullscreen() {
+    if (!document.fullscreenElement) { document.documentElement.requestFullscreen && document.documentElement.requestFullscreen(); }
+    else { document.exitFullscreen && document.exitFullscreen(); }
+  }
+  document.addEventListener('keydown', function (e) {
+    var k = e.key;
+    if (k === 'ArrowRight' || k === 'PageDown' || k === ' ' || k === 'Enter') { e.preventDefault(); next(); }
+    else if (k === 'ArrowLeft' || k === 'PageUp' || k === 'Backspace') { e.preventDefault(); prev(); }
+    else if (k === 'Home') show(0);
+    else if (k === 'End') show(slides.length - 1);
+    else if (k === 'f' || k === 'F') fullscreen();
+  });
+  deck.addEventListener('click', function (e) {
+    if (e.clientX > window.innerWidth / 3) next(); else prev();
+  });
+  var tx = null;
+  document.addEventListener('touchstart', function (e) { tx = e.touches[0].clientX; }, { passive: true });
+  document.addEventListener('touchend', function (e) {
+    if (tx === null) return;
+    var dx = e.changedTouches[0].clientX - tx;
+    if (Math.abs(dx) > 40) { dx < 0 ? next() : prev(); }
+    tx = null;
+  });
+  document.getElementById('next').onclick = next;
+  document.getElementById('prev').onclick = prev;
+  document.getElementById('fsBtn').onclick = fullscreen;
+  window.addEventListener('resize', fit);
+  fit();
+  var start = parseInt((location.hash || '#1').slice(1), 10) - 1;
+  slides[0].classList.add('active');
+  show(isNaN(start) ? 0 : start);
+})();
+</script>
+</body>
+</html>
