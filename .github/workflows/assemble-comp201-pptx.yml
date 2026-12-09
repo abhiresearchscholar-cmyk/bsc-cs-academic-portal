@@ -1,0 +1,27 @@
+name: Assemble COMP-201 lecture PPTX
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.upload-staging/comp201/**'
+      - '.github/workflows/assemble-comp201-pptx.yml'
+permissions:
+  contents: write
+jobs:
+  assemble:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Assemble and verify PPTX
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p downloads/semester2/dsc/lectures
+          cat .upload-staging/comp201/part-* > downloads/semester2/dsc/lectures/section-i-what-happens-when-you-press-enter.pptx
+          echo "4722da12baab9face848c45906a23b8e65d9ca397c4aec7120afd600fb303f51  downloads/semester2/dsc/lectures/section-i-what-happens-when-you-press-enter.pptx" | sha256sum -c -
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add downloads/semester2/dsc/lectures/section-i-what-happens-when-you-press-enter.pptx
+          git rm -r .upload-staging/comp201 .github/workflows/assemble-comp201-pptx.yml
+          git commit -m "Add COMP-201 lecture PPTX"
+          git push
