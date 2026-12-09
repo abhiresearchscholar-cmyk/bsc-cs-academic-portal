@@ -12,7 +12,7 @@
       <a class="site-brand" href="index.html"><span>B.Sc. Computer Science Academic Portal</span></a>
       <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="semester-2.html">Semester 2</a><a href="mdc-emerging-trends-information-technology.html" class="active">MDC Overview</a><a href="mdc-emerging-trends-information-technology.html#mdc-lectures">Lectures</a><a href="ai-assistant.html" class="nav-ai">AI Assistant</a>
+        <a href="index.html">Home</a><a href="semester-2.html">Semester 2</a><a href="mdc-emerging-trends-information-technology.html" class="active">MDC Overview</a><a href="mdc-emerging-trends-information-technology.html#course-material">Course Material</a><a href="ai-assistant.html" class="nav-ai">AI Assistant</a>
       </nav>
     </div>
   </header>
@@ -24,27 +24,39 @@
         <p>Multidisciplinary course on emerging trends in information technology.</p>
       </div>
     </section>
-    <section class="section" id="mdc-lectures">
+    <section class="section" id="course-material">
       <div class="container">
-        <div class="section-heading"><h2>Lectures</h2></div>
-        <div class="lecture-grid">
-          <article class="card lecture-card">
-            <p class="tag">Section I · Lecture 01</p>
-            <h2>Introduction to Information Technology and Emerging Technologies</h2>
-            <p>PowerPoint presentation · 25 slides</p>
-            <div class="card-actions"><a href="downloads/semester2/mdc/lectures/section-i-lecture-01-introduction-to-it-and-emerging-technologies.pptx" class="button small" download>Download PPTX</a></div>
-          </article>
-          <article class="card lecture-card">
-            <p class="tag">Section I · Lecture 02</p>
-            <h2>Definition, Characteristics and Importance of Emerging Technologies</h2>
-            <p>PowerPoint presentation · 29 slides</p>
-            <div class="card-actions"><a href="downloads/semester2/mdc/lectures/section-i-lecture-02-definition-characteristics-importance-emerging-technologies.pptx" class="button small" download>Download PPTX</a></div>
-          </article>
+        <div class="section-heading"><h2>Course Material</h2></div>
+        <div class="course-tabs mdc-resource-tabs" role="tablist" aria-label="Course material" data-course-tabs>
+          <button class="course-tab active" type="button" id="tab-ppts" role="tab" aria-controls="panel-ppts" aria-selected="true" tabindex="0">Lecture PPTs</button>
+          <button class="course-tab" type="button" id="tab-html" role="tab" aria-controls="panel-html" aria-selected="false" tabindex="-1">HTML Lectures</button>
+          <button class="course-tab" type="button" id="tab-pdfs" role="tab" aria-controls="panel-pdfs" aria-selected="false" tabindex="-1">PDF Notes</button>
+          <button class="course-tab" type="button" id="tab-assignments" role="tab" aria-controls="panel-assignments" aria-selected="false" tabindex="-1">Assignments</button>
         </div>
+        <div class="course-resource-panel" id="panel-ppts" role="tabpanel" aria-labelledby="tab-ppts" tabindex="0">
+          <div class="lecture-grid">
+            <article class="card lecture-card">
+              <p class="tag">Section I · Lecture 01</p>
+              <h2>Introduction to Information Technology and Emerging Technologies</h2>
+              <p>PowerPoint presentation · 25 slides</p>
+              <div class="card-actions"><a href="downloads/semester2/mdc/lectures/section-i-lecture-01-introduction-to-it-and-emerging-technologies.pptx" class="button small" download>Download PPTX</a></div>
+            </article>
+            <article class="card lecture-card">
+              <p class="tag">Section I · Lecture 02</p>
+              <h2>Definition, Characteristics and Importance of Emerging Technologies</h2>
+              <p>PowerPoint presentation · 29 slides</p>
+              <div class="card-actions"><a href="downloads/semester2/mdc/lectures/section-i-lecture-02-definition-characteristics-importance-emerging-technologies.pptx" class="button small" download>Download PPTX</a></div>
+            </article>
+          </div>
+        </div>
+        <div class="course-resource-panel" id="panel-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0" hidden><p class="resource-empty">No HTML lectures available yet.</p></div>
+        <div class="course-resource-panel" id="panel-pdfs" role="tabpanel" aria-labelledby="tab-pdfs" tabindex="0" hidden><p class="resource-empty">No PDF notes available yet.</p></div>
+        <div class="course-resource-panel" id="panel-assignments" role="tabpanel" aria-labelledby="tab-assignments" tabindex="0" hidden><p class="resource-empty">No assignments available yet.</p></div>
       </div>
     </section>
   </main>
   <footer class="site-footer"><div class="container"><p>Department of Computer Science / Computer Applications</p><p>Govt. Degree College Bhoranj, Himachal Pradesh</p></div></footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/course-resource-tabs.js"></script>
 </body>
 </html>

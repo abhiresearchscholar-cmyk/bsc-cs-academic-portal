@@ -596,6 +596,33 @@ h3 {
   border-color: var(--primary);
 }
 
+.course-tabs.mdc-resource-tabs {
+  display: flex;
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  padding-bottom: 10px;
+  border-bottom: 1px solid var(--border);
+}
+
+.mdc-resource-tabs .course-tab {
+  flex: 0 0 auto;
+  white-space: nowrap;
+}
+
+.mdc-resource-tabs .course-tab:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 2px;
+}
+
+.course-resource-panel[hidden] {
+  display: none;
+}
+
+.resource-empty {
+  padding: 20px 0;
+  color: var(--muted);
+}
+
 .year-panel {
   display: none;
 }
