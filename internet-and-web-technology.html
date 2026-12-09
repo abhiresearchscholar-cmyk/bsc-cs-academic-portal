@@ -12,7 +12,7 @@
       <a class="site-brand" href="index.html"><span>B.Sc. Computer Science Academic Portal</span></a>
       <button class="nav-toggle" type="button" aria-label="Open navigation" aria-expanded="false"><span></span><span></span><span></span></button>
       <nav class="site-nav" aria-label="Main navigation">
-        <a href="index.html">Home</a><a href="semester-2.html">Semester 2</a><a href="internet-and-web-technology.html" class="active">DSC Overview</a><a href="ai-assistant.html" class="nav-ai">AI Assistant</a>
+        <a href="index.html">Home</a><a href="semester-2.html">Semester 2</a><a href="internet-and-web-technology.html" class="active">DSC Overview</a><a href="internet-and-web-technology.html#course-material">Course Material</a><a href="ai-assistant.html" class="nav-ai">AI Assistant</a>
       </nav>
     </div>
   </header>
@@ -24,14 +24,26 @@
         <p>Discipline-specific course on internet and web technology.</p>
       </div>
     </section>
-    <section class="section">
+    <section class="section" id="course-material">
       <div class="container">
         <div class="section-heading"><h2>Course Material</h2></div>
-        <p>Lectures, PDF notes, and other course resources will be added as they become available.</p>
+        <div class="course-tabs course-resource-tabs" role="tablist" aria-label="Course material" data-course-tabs>
+          <button class="course-tab active" type="button" id="tab-html" role="tab" aria-controls="panel-html" aria-selected="true" tabindex="0">HTML Slides</button>
+          <button class="course-tab" type="button" id="tab-ppts" role="tab" aria-controls="panel-ppts" aria-selected="false" tabindex="-1">Lecture PPTs</button>
+          <button class="course-tab" type="button" id="tab-pdfs" role="tab" aria-controls="panel-pdfs" aria-selected="false" tabindex="-1">PDF Material</button>
+          <button class="course-tab" type="button" id="tab-assignments" role="tab" aria-controls="panel-assignments" aria-selected="false" tabindex="-1">Assignments</button>
+          <button class="course-tab" type="button" id="tab-reading" role="tab" aria-controls="panel-reading" aria-selected="false" tabindex="-1">Additional Reading</button>
+        </div>
+        <div class="course-resource-panel" id="panel-html" role="tabpanel" aria-labelledby="tab-html" tabindex="0"><p class="resource-empty">No HTML slides available yet.</p></div>
+        <div class="course-resource-panel" id="panel-ppts" role="tabpanel" aria-labelledby="tab-ppts" tabindex="0" hidden><p class="resource-empty">No lecture PPTs available yet.</p></div>
+        <div class="course-resource-panel" id="panel-pdfs" role="tabpanel" aria-labelledby="tab-pdfs" tabindex="0" hidden><p class="resource-empty">No PDF material available yet.</p></div>
+        <div class="course-resource-panel" id="panel-assignments" role="tabpanel" aria-labelledby="tab-assignments" tabindex="0" hidden><p class="resource-empty">No assignments available yet.</p></div>
+        <div class="course-resource-panel" id="panel-reading" role="tabpanel" aria-labelledby="tab-reading" tabindex="0" hidden><p class="resource-empty">No additional reading available yet.</p></div>
       </div>
     </section>
   </main>
   <footer class="site-footer"><div class="container"><p>Department of Computer Science / Computer Applications</p><p>Govt. Degree College Bhoranj, Himachal Pradesh</p></div></footer>
   <script src="assets/js/main.js"></script>
+  <script src="assets/js/course-resource-tabs.js"></script>
 </body>
 </html>

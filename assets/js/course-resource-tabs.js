@@ -11,6 +11,7 @@ if (courseTabList) {
       candidate.tabIndex = selected ? 0 : -1;
       document.getElementById(candidate.getAttribute("aria-controls")).hidden = !selected;
     });
+    tab.scrollIntoView({ block: "nearest", inline: "nearest" });
 
     if (updateHash) {
       history.replaceState(null, "", "#" + tab.getAttribute("aria-controls"));
